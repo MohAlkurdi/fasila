@@ -1,0 +1,47 @@
+---
+// Download: one zip of everything, or single files per family. scripts/pack-downloads.mjs puts the files in dist/downloads/.
+import fs from "node:fs";
+import path from "node:path";
+import { FAMS } from "../data/type.js";
+const FONTS = path.resolve(process.cwd(), "../fonts");
+const kb = (f: string) => Math.round(fs.statSync(path.join(FONTS, f)).size / 1024);
+const file = (k: string, it: boolean) => `Fasila${k[0].toUpperCase() + k.slice(1)}${it ? "-Italic" : ""}[wght].ttf`;
+const href = (f: string) => `downloads/ttf/${encodeURIComponent(f)}`;
+const total = (fs.readdirSync(FONTS).filter((f) => /\.(ttf|woff2)$/.test(f)).reduce((s, f) => s + kb(f), 0) / 1024).toFixed(1);
+---
+<section class="sec" id="download">
+  <div class="sec-head">
+    <div><div class="eyebrow">Free · SIL Open Font License 1.1</div><h2>Download Fasila</h2></div>
+    <p>Ten variable fonts: five families, each upright and italic. Install the TTF files on your computer, or use the WOFF2 files on the web. Free for personal and commercial use.</p>
+  </div>
+  <div class="dl">
+    <a class="dl-all" href="downloads/Fasila.zip" download>
+      <span class="dl-ar">فاصلة</span>
+      <span class="dl-name">Fasila</span>
+      <span class="dl-cta"><span>Download all</span><span aria-hidden="true">↓</span></span>
+      <span class="dl-meta">.zip · 10 fonts · TTF + WOFF2 + license · {total} MB unzipped</span>
+    </a>
+    <ul class="dl-list">
+      {FAMS.map((f) => (
+        <li>
+          <span class="dl-fam" style={`font-family:'${f.name}','Fasila Sans'`}>{f.name}</span>
+          <span class="dl-use">{`${f.use} · wght 100–${f.max}`}</span>
+          <span class="dl-files">
+            {[false, true].map((it) => <a href={href(file(f.k, it))} download>{it ? "Italic" : "Upright"} <small>{`${kb(file(f.k, it))} KB`}</small> ↓</a>)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <details class="dl-web">
+    <summary>Use it on the web</summary>
+    <pre><code>{`@font-face {
+  font-family: "Fasila Sans";
+  src: url("FasilaSans[wght].woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+body { font-family: "Fasila Sans", system-ui, sans-serif; }`}</code></pre>
+    <p>The WOFF2 files are in the zip. Every release is also on <a href="https://github.com/MohAlkurdi/fasila/releases">GitHub</a>.</p>
+  </details>
+</section>

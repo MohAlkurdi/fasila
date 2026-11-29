@@ -1,0 +1,22 @@
+---
+// Live outlines of the word, from outlines.json; driven by src/scripts/hero.js.
+---
+<section class="hero" aria-label="Outline viewer">
+    <div class="readout" id="readout"><span id="roL">Fasila Sans · wght 400</span><span id="roR">drag any point</span></div>
+    <div class="stage-h" id="stageH">
+      <svg id="svgH" role="img" aria-label="The word drawn as outlines, with every Bézier point and handle"></svg>
+      <div id="lblH"></div>
+    </div>
+    <div class="controls" style="margin-top:14px">
+      <div class="chips" id="hWord"></div>
+      <div class="fam-scrub">
+        <input type="range" id="hFam" min="0" max="4" step="0.001" value="0" aria-label="Family">
+        <div class="fam-ticks" id="hTicks"></div>
+      </div>
+      <label class="range">wght <input type="range" id="hW" min="100" max="900" value="400"><output id="hWo">400</output></label>
+      <button class="btn" id="hPlay" type="button">Play</button>
+      <label class="range"><input type="checkbox" id="hPts" checked> points</label>
+      <button class="btn ghost" id="hReset" type="button" hidden>Reset points</button>
+    </div>
+    <p class="note" id="hNote"></p>
+  </section>

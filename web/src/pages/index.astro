@@ -1,0 +1,73 @@
+---
+import "../styles/global.css";
+import Hero from "../components/Hero.astro";
+import Book from "../components/Book.astro";
+import Tools from "../components/Tools.astro";
+import Download from "../components/Download.astro";
+// Absolute URLs for link previews (Slack, X, WhatsApp, iMessage…): they don't resolve relative paths.
+const url = new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/"), Astro.site).href;
+const title = "Fasila · فاصلة — open Arabic + Latin type family";
+const desc = "Five free variable type families for Arabic and Latin: Sans, Round, Text, Serif and Mono, Thin to Black with italics, and the new Saudi Riyal sign.";
+const alt = "فاصلة drawn as outlines with Bézier points over the word Fasila in pixel lettering, on blue.";
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#2340c8" />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fasila" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={url + "og.png"} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={url + "og.png"} />
+    <meta name="twitter:image:alt" content={alt} />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="fonts/fasila-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/fasila-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="bar">
+    <div class="mark"><span class="sq" aria-hidden="true"></span><span>Fasila</span><span class="eyebrow">v0.1</span></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#specimen-book">Book</a><a href="#riyal">⃁ Riyal</a><a href="#features">Features</a><a href="#mono">Mono</a><a href="#glyphs">Glyphs</a><a href="#play">Play</a><a class="nav-dl" href="#download">Download ↓</a>
+    </nav>
+  </header>
+      <Hero />
+      <div class="thesis">
+    <h1><span class="ar">فاصلة</span>Five families. Two scripts. One line.</h1>
+    <div>
+      <p>Fasila (فاصلة) is Arabic for comma: the small mark that lets a sentence breathe. It is an open type family for Arabic and Latin, with the Arabic scaled to the Latin x-height so both scripts share one line. Every family runs from Thin to Black, upright and italic, and includes the new Saudi Riyal sign.</p>
+      <div class="stats">
+        <div><b>5</b><span>families</span></div>
+        <div><b>10</b><span>variable fonts</span></div>
+        <div><b>2,334</b><span>characters in Sans</span></div>
+        <div><b>⃁</b><span>U+20C1</span></div>
+      </div>
+    </div>
+  </div>
+      <Book />
+      <Tools />
+      <Download />
+      <footer>
+    <div><h3>License</h3><p>SIL Open Font License 1.1. You can use, change and ship the fonts in any product, but they stay open, and you can't sell the fonts on their own.</p></div>
+    <div><h3>Source</h3><p>Fonts, build scripts and this site: <a href="https://github.com/MohAlkurdi/fasila">github.com/MohAlkurdi/fasila</a></p></div>
+  </footer>
+    </div>
+    <script>
+      import "../scripts/main.js";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,348 @@
+---
+// Every printed side of the specimen book, at 1200 × 1652 px each. scripts/render-pages.mjs screenshots them
+// into public/pages/, and the 3D book on the home page lays those images on its sheets.
+import "../styles/global.css";
+import Side from "../components/Side.astro";
+import Outline from "../components/Outline.astro";
+import { glyph, fitSize } from "../data/glyph.js";
+import SPEC from "../data/specimen.json";
+
+const M = 72, W = 1200;
+// metric lines for a glyph placed at baseline y with `size` px per em
+const lines = (y: number, size: number, rows: [number, string][]) => rows.map(([u, n]) => ({ y: y - (u * size) / 2048, u, n }));
+const coords = (k: string) => {
+  const pts = SPEC[k].c.flat().map(([x, y, on]: number[]) => `${on ? "■" : "○"}${x},${y}`);
+  const out: string[] = []; let row = "";
+  for (const p of pts) { if (row.length + p.length > 92) { out.push(row); row = ""; } row += p + "  "; }
+  return [...out, row];
+};
+
+// S1: "fasila" on its metrics
+const s1 = fitSize("fasila", W - 2 * M), s1y = 1150;
+const s1lines = lines(s1y, s1, [[1984, "ascender"], [1490, "cap height"], [1118, "x-height"], [0, "baseline"], [-494, "descender"]]);
+// S2: a and ع
+const s2 = 900, s2y = 735, s2a = glyph("a", M, s2y, s2).adv;
+const s2lines = lines(s2y, s2, [[1118, "x-height"], [0, "baseline"], [-494, "descender"]]);
+import { FAMS, WEIGHTS } from "../data/type.js";
+const BLUE = "#2340c8", CREAM = "#f4f0e4", SKY = "#a9b8ff";
+// S0: cover
+const c0 = fitSize("coverAr", W - 2 * M), c0y = 520;
+const ogw = 940, og = fitSize("coverAr", ogw), ogy = 405; // share card
+// S3: فاصلة on its metrics
+const w3 = 400, w3y = 1450;
+const w3lines = lines(w3y, w3, [[1490, "cap height"], [1118, "x-height"], [0, "baseline"], [-494, "descender"]]);
+// S4: S at three weights, centred, with vectors joining matching points
+const s4 = 1000, s4y = 1000;
+const S = ["s100", "s400", "s900"].map((k) => glyph(k, W / 2 - (SPEC[k].adv * s4) / 4096, s4y, s4));
+const s4lines = lines(s4y, s4, [[1490, "cap height"], [0, "baseline"]]);
+// each point travels 100 → 400 → 900: two straight segments, one per variation region
+const [f0, f1, f2] = S.map((g) => g.cs.flat());
+const vec = f0.flatMap((p, i) => [[p, f1[i]], [f1[i], f2[i]]]);
+// S5: a field of prices behind the sign
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const prices = Array.from({ length: 64 }, () => ({ o: (0.16 + rnd() * 0.26).toFixed(2), t: Array.from({ length: 6 }, () => `⃁ ${(rnd() * 4000).toFixed(2).padStart(7, " ")}`).join("   ") }));
+const r5 = 860, r5x = W / 2 - (SPEC.riyal.adv * r5) / 4096, r5y = 1000;
+// S9, S10
+const braille = Array.from({ length: 16 }, (_, r) => Array.from({ length: 16 }, (_, c) => String.fromCodePoint(0x2800 + r * 16 + c)).join("")).join("\n");
+const CHARS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ابتثجحخدذرزسشصضطظعغفقكلمنهوي٠١٢٣٤٥٦٧٨٩&@#%?!؟،؛(){}⃁$€→←«»"];
+const hex = (c: string) => "U+" + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+const famStack = (n: string) => `font-family:'${n}','Fasila Sans'`;
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1280" />
+  <meta name="robots" content="noindex" />
+  <title>Fasila · book pages</title>
+  <link rel="preload" href="../fonts/fasila-sans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../fonts/fasila-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../fonts/fasila-text.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body class="sheets">
+
+<!-- 00 · cover -->
+<Side n={0} bg={BLUE} ink={CREAM} dim={SKY} grid="rgba(255,255,255,.07)" head={["fasila", "type specimen", "vol. 01"]} foot={["arabic · latin", "five families", "2026"]}>
+  <canvas class="px" data-px="Fasila|Type" data-font="620 100px 'Fasila Sans'" data-cell="16" style={`left:72px;top:640px;width:1056px;height:560px;color:${CREAM}`}></canvas>
+  <div class="mono-list" style="left:72px;top:1300px">five families · sans round text serif mono<br />thin 100 → black 900 · upright and italic<br />with the saudi riyal sign, u+20c1</div>
+  <g slot="svg">
+    {lines(c0y, c0, [[1490, "1490"], [1118, "1118"], [0, "0"]]).map((l) => <g><line x1="0" x2={W} y1={l.y} y2={l.y} stroke={SKY} stroke-opacity=".45" stroke-width="1.5" /><text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{l.u}</text></g>)}
+    <Outline k="coverAr" x={M} y={c0y} size={c0} fill={CREAM} points pc={BLUE} hc={BLUE} pf={CREAM} r={5} />
+    <Outline k="riyal" x={W - M - (SPEC.riyal.adv * 300) / 2048} y={1530} size={300} fill={CREAM} points pc={BLUE} hc={BLUE} pf={CREAM} r={4} />
+  </g>
+</Side>
+
+<!-- 01 · inside cover: type specimen -->
+<Side n={1} head={["fasila", "type specimen", "vol. 01"]} foot={["by mohalkurdi", "arabic · latin", "02"]}>
+  <canvas class="px" data-px="Type|Specimen" data-font="560 100px 'Fasila Sans'" data-cell="12" style="left:72px;top:128px;width:1056px;height:420px"></canvas>
+  <div class="cols2" style="top:1330px">
+    <p>Fasila is a type family for Arabic and Latin. Five families share one line height, so Arabic and Latin sit on the same lines at every weight, from Thin to Black.</p>
+    <p class="ar">فاصلة عائلة خطوط للعربية واللاتينية. خمس عائلات تتشارك ارتفاع السطر نفسه، فيجلس العربي واللاتيني على الأسطر ذاتها في كل وزن، من الرفيع إلى الأسود.</p>
+  </div>
+  <g slot="svg">
+    {s1lines.map((l) => (
+      <g>
+        <line x1="0" x2={W} y1={l.y} y2={l.y} stroke="#2a48d8" stroke-opacity=".35" stroke-width="1.5" />
+        <text x={M} y={l.y - 8} class="unit">{l.u}</text>
+        <text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{l.n}</text>
+      </g>
+    ))}
+    <Outline k="fasila" x={M} y={s1y} size={s1} fill="#dde4fb" stroke="#16181c" sw={2} points pc="#16181c" hc="#2a48d8" r={5} />
+  </g>
+</Side>
+
+<!-- 02 · two scripts -->
+<Side n={2} head={["fasila", "two scripts", "a · ع"]} foot={["latin · arabic", "one line height", "03"]}>
+  <div class="cols2" style="top:1150px">
+    <div>
+      <div class="lab">latin · 400 / 700</div>
+      <p class="s" style="font-weight:400">Every letter here is drawn from points and curves. 0123456789</p>
+      <p class="s" style="font-weight:700">Every letter here is drawn from points and curves. 0123456789</p>
+    </div>
+    <div class="ar">
+      <div class="lab" style="direction:ltr;text-align:right">arabic · 400 / 700</div>
+      <p class="s" style="font-weight:400">كل حرف هنا مرسوم من نقاط ومنحنيات. ٠١٢٣٤٥٦٧٨٩</p>
+      <p class="s" style="font-weight:700">كل حرف هنا مرسوم من نقاط ومنحنيات. ٠١٢٣٤٥٦٧٨٩</p>
+    </div>
+  </div>
+  <g slot="svg">
+    {s2lines.map((l) => (
+      <g>
+        <line x1="0" x2={W} y1={l.y} y2={l.y} stroke="#2a48d8" stroke-opacity=".35" stroke-width="1.5" />
+        <text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{`${l.u} · ${l.n}`}</text>
+      </g>
+    ))}
+    <Outline k="a" x={M} y={s2y} size={s2} stroke="#16181c" sw={2.5} points r={6} hc="#2a48d8" texture={coords("a")} />
+    <Outline k="ain" x={M + s2a} y={s2y} size={s2} stroke="#16181c" sw={2.5} points r={6} hc="#2a48d8" texture={coords("ain")} />
+  </g>
+</Side>
+
+<!-- 03 · nine weights -->
+<Side n={3} head={["fasila", "nine weights", "wght"]} foot={["by mohalkurdi", "thin → black", "04"]}>
+  <div class="wts" style="top:130px">
+    {WEIGHTS.map(([w, n]) => <div style={`font-weight:${w}`}><span>{w}</span><span>{n}</span><span>Aa أب</span></div>)}
+  </div>
+  <g slot="svg">
+    {w3lines.map((l) => <g><line x1="0" x2={W} y1={l.y} y2={l.y} stroke="#2a48d8" stroke-opacity=".35" stroke-width="1.5" /><text x={M} y={l.y - 8} class="unit">{l.u}</text><text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{l.n}</text></g>)}
+    <text x={W / 2} y={w3y} font-size={w3} text-anchor="middle" style="font-family:'Fasila Sans';font-weight:400" fill="#16181c">فاصلة</text>
+  </g>
+</Side>
+
+<!-- 04 · one axis -->
+<Side n={4} head={["fasila", "one axis", "wght 100 → 900"]} foot={["masters 100 · 400 · 900", "every weight between", "05"]}>
+  <div class="legend" style="top:120px"><span><i class="k"></i>100 thin</span><span><i class="b"></i>400 regular</span><span><i class="f"></i>900 black</span><span><i class="v"></i>point paths</span></div>
+  <div class="srow" style="top:1170px">{WEIGHTS.map(([w]) => <div><b style={`font-weight:${w}`}>S</b><span>{w}</span></div>)}</div>
+  <div class="cols2" style="top:1400px"><p class="sm">Every family is one variable font with a single axis, wght. Each point moves in a straight line from Thin to Regular, then another from Regular to Black, so every weight in between exists.</p><p class="sm ar">كل عائلة خط متغير واحد بمحور واحد هو الوزن. تتحرك كل نقطة في خط مستقيم من الرفيع إلى العادي، ثم في خط آخر من العادي إلى الأسود، فيوجد كل وزن بينها.</p></div>
+  <g slot="svg">
+    {s4lines.map((l) => <g><line x1="0" x2={W} y1={l.y} y2={l.y} stroke="#2a48d8" stroke-opacity=".35" stroke-width="1.5" /><text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{`${l.u} · ${l.n}`}</text></g>)}
+    <path d={S[2].d} fill="#dde4fb" stroke="#16181c" stroke-width="1" stroke-opacity=".5" />
+    <g stroke="#2a48d8" stroke-width="1.2" stroke-dasharray="4 4" opacity=".8">{vec.map(([a, b]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}</g>
+    <path d={S[1].d} fill="none" stroke="#2a48d8" stroke-width="3" />
+    <path d={S[0].d} fill="none" stroke="#16181c" stroke-width="1.6" />
+    {S.map((g, j) => (
+      <g fill={j === 1 ? "#2a48d8" : "#ffffff"} stroke={j === 1 ? "#2a48d8" : "#16181c"} stroke-width="1.4">
+        {g.off.map(([a, b]) => <circle cx={a} cy={b} r="3.6" />)}
+        {g.on.map(([a, b]) => <rect x={a - 4.5} y={b - 4.5} width="9" height="9" />)}
+      </g>
+    ))}
+  </g>
+</Side>
+
+<!-- 05 · the riyal sign -->
+<Side n={5} bg={BLUE} ink={CREAM} dim={SKY} head={["fasila", "the riyal sign", "u+20c1"]} foot={["the riyal sign", "every family · every weight", "06"]}>
+  <div class="field">{prices.map((r) => <div style={`opacity:${r.o}`}>{r.t}</div>)}</div>
+  <div class="card" style="left:110px;top:150px;width:980px;height:1330px"></div>
+  <div class="card-h" style="left:150px;right:150px;top:180px"><span>U+20C1</span><span>saudi riyal sign · unicode 17</span></div>
+  <div class="signs" style="left:150px;right:150px;top:1060px">{WEIGHTS.map(([w]) => <div><b style={`font-weight:${w}`}>⃁</b><span>{w}</span></div>)}</div>
+  <dl class="facts2" style="left:150px;right:150px;top:1270px">
+    <dt>height</dt><dd>cap height, 1490 units; 83% in Mono to fit one cell</dd>
+    <dt>stroke</dt><dd>follows each family’s stem up to Regular</dd>
+    <dt>black</dt><dd>up to 1.5 times wider, so the gaps stay open</dd>
+    <dt>italic</dt><dd>slanted 9.4°, like the rest of the italics</dd>
+  </dl>
+  <g slot="svg">
+    <line x1="150" x2="1050" y1={r5y} y2={r5y} stroke={BLUE} stroke-opacity=".3" stroke-width="1.5" />
+    <line x1="150" x2="1050" y1={r5y - 1490 * r5 / 2048} y2={r5y - 1490 * r5 / 2048} stroke={BLUE} stroke-opacity=".3" stroke-width="1.5" />
+    <Outline k="riyal" x={r5x} y={r5y} size={r5} fill={BLUE} points pc={BLUE} hc="#16181c" pf={CREAM} r={7} />
+  </g>
+</Side>
+
+<!-- 06 · the riyal in use -->
+<Side n={6} head={["fasila", "the riyal in use", "⃁"]} foot={["figures are illustrative", "example invoice", "07"]}>
+  <div class="amt" style="top:110px">⃁ 2,054.25</div>
+  <div class="amt ar" style="top:300px"><bdi dir="ltr">⃁ ٢٠٥٤٫٢٥</bdi></div>
+  <div class="cols2" style="top:500px"><p class="sm">The sign sits to the left of the amount, with a space, in English and in Arabic text alike.</p><p class="sm ar">يُكتب الرمز على يسار المبلغ مع مسافة، في النص العربي والإنجليزي على حد سواء.</p></div>
+  <div class="ramp" style="top:640px">{[18, 28, 42, 64, 96, 150].map((z) => <span style={`font-size:${z}px`}>⃁ 9</span>)}</div>
+  <div class="inv2" style="top:900px">
+    <div><span>Notebooks · 12</span><span class="ar">دفاتر</span><span>⃁ 186.00</span></div>
+    <div><span>Coffee beans · 3 kg</span><span class="ar">بن</span><span>⃁ 412.30</span></div>
+    <div><span>Desk chair</span><span class="ar">كرسي مكتب</span><span>⃁ 1,188.00</span></div>
+    <div><span>VAT 15%</span><span class="ar">ضريبة القيمة المضافة</span><span>⃁ 267.95</span></div>
+    <div class="t"><span>Total</span><span class="ar">الإجمالي</span><span>⃁ 2,054.25</span></div>
+  </div>
+</Side>
+
+<!-- 07 · five families -->
+<Side n={7} head={["fasila", "five families", "one line height"]} foot={["by mohalkurdi", "sans · round · text · serif · mono", "08"]}>
+  <div class="fams" style="top:120px;bottom:120px">
+    {FAMS.map((f) => <div style={famStack(f.name)}><span class="la">Fasila</span><span class="ar">فاصلة</span><span class="cap">{`${f.name.toLowerCase()} · ${f.use.toLowerCase()} · wght 100–${f.max}`}</span></div>)}
+  </div>
+</Side>
+
+<!-- 08 · reading -->
+<Side n={8} head={["fasila", "reading", "fasila text · 400"]} foot={["fasila text", "for long reading", "09"]}>
+  <div class="read-big" style="top:100px"><span>Aa</span><span class="ar">أب</span></div>
+  <div class="cols2 read" style="top:540px">
+    <div><p>Fasila is Arabic for comma: the small mark that lets a sentence pause and breathe before it carries on.</p><p>Fasila Text is the family for long reading: articles, notes, letters and anything else read line after line.</p><p>Arabic and Latin share one line height. A sentence can move from one script to the other without the line jumping.</p></div>
+    <div class="ar"><p>الفاصلة علامة صغيرة تمنح الجملة وقفة قصيرة لتتنفس قبل أن تكمل.</p><p>«فاصلة للنص» هي العائلة المخصصة للقراءة الطويلة: المقالات والملاحظات والرسائل وكل ما يُقرأ سطرًا بعد سطر.</p><p>يتشارك العربي واللاتيني ارتفاع السطر نفسه، فتنتقل الجملة من خط إلى آخر دون أن يقفز السطر.</p></div>
+  </div>
+</Side>
+
+<!-- 09 · mono -->
+<Side n={9} bg="#121418" ink="#ece6d3" dim="#8ea6ff" head={["fasila mono", "one cell each", "wght 100–700"]} foot={["box drawing · braille", "⏺ ⎿ ✔ ✻", "10"]}>
+  <div class="cells" style="top:120px">{["Il1|O0", "{ => }"].map((l) => <div>{[...l].map((c) => <span>{c}</span>)}</div>)}</div>
+  <pre class="term" style="top:560px">{`╭────────────────────────╮
+│ ✻ fasila mono          │
+╰────────────────────────╯
+⏺ Read(pages/sheets.astro)
+  ⎿  12 sides
+⏺ Render(public/pages)
+  ⎿  ✔ 00.jpg … 11.jpg
+⏺ Turn(book)
+  ⎿  ✔ ready`}</pre>
+  <div class="mw" style="top:1010px">{[100, 200, 300, 400, 500, 600, 700].map((w) => <div style={`font-weight:${w}`}><span>{w}</span>{"{ => } ⃁ 1,280"}</div>)}</div>
+  <pre class="braille" style="top:560px">{braille}</pre>
+</Side>
+
+<!-- 10 · character set -->
+<Side n={10} head={["fasila", "character set", "120 of 2,334"]} foot={["latin · arabic · figures · symbols", "fasila sans 400", "11"]}>
+  <div class="chars" style="top:120px">{CHARS.map((c) => <div><b>{c}</b><span>{hex(c)}</span></div>)}</div>
+</Side>
+
+<!-- 11 · back cover -->
+<Side n={11} bg={BLUE} ink={CREAM} dim={SKY} grid="rgba(255,255,255,.07)" head={["fasila", "colophon", "vol. 01"]} foot={["fasila", "sil open font license 1.1", "12"]}>
+  <canvas class="px" data-px="فاصلة" data-dir="rtl" data-font="700 100px 'Fasila Sans'" data-cell="14" style={`left:72px;top:170px;width:1056px;height:520px;color:${CREAM}`}></canvas>
+  <div class="colo" style="top:860px">
+    <p>Set in Fasila Sans, Fasila Text and Fasila Mono. The pages are drawn from the fonts’ own outlines, then printed to images for this book.</p>
+    <p class="sm">The fonts are free under the SIL Open Font License 1.1. The copyright notices are in OFL.txt, which comes with the fonts.</p>
+  </div>
+</Side>
+
+<!-- og · share card for social previews (1200 × 630, not a book page) -->
+<Side n="og" h={630} bg={BLUE} ink={CREAM} dim={SKY} grid="rgba(255,255,255,.07)" head={["fasila", "arabic · latin type family", "free · ofl"]}>
+  <canvas class="px" data-px="Fasila" data-font="620 100px 'Fasila Sans'" data-cell="11" style={`left:72px;top:436px;width:600px;height:154px;color:${CREAM}`}></canvas>
+  <div class="mono-list" style="left:690px;top:468px;font-size:18px">five families · 100 → 900<br />upright and italic · ⃁<br />mohalkurdi.github.io/fasila</div>
+  <g slot="svg">
+    {lines(ogy, og, [[1490, "1490"], [1118, "1118"], [0, "0"]]).map((l) => <g><line x1="0" x2={W} y1={l.y} y2={l.y} stroke={SKY} stroke-opacity=".45" stroke-width="1.5" /><text x={W - M} y={l.y - 8} class="unit" text-anchor="end">{l.u}</text></g>)}
+    <Outline k="coverAr" x={(W - ogw) / 2} y={ogy} size={og} fill={CREAM} points pc={BLUE} hc={BLUE} pf={CREAM} r={4} />
+    <Outline k="riyal" x={W - M - (SPEC.riyal.adv * 140) / 2048} y={566} size={140} fill={CREAM} points pc={BLUE} hc={BLUE} pf={CREAM} r={3} />
+  </g>
+</Side>
+
+<style is:global>
+  body.sheets { margin: 0; padding: 40px; background: #888; display: flex; flex-direction: column; gap: 40px; align-items: center; }
+  .side { position: relative; width: 1200px; height: 1652px; flex: none; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Fasila Text"; font-size: 24px; line-height: 1.4; }
+  .side.gridded { background-image: linear-gradient(var(--gridc) 1px, transparent 1px), linear-gradient(90deg, var(--gridc) 1px, transparent 1px); background-size: 40px 40px; }
+  .side > * { position: absolute; }
+  .side .art { inset: 0; overflow: visible; }
+  .side .art text { font-family: "Fasila Mono"; }
+  .side .unit { font-size: 15px; fill: var(--dim); }
+  .side .run { left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 1fr auto; font-family: "Fasila Mono"; font-size: 19px; color: var(--ink); }
+  .side .run span:nth-child(2) { color: var(--dim); }
+  .side .head { top: 56px; } .side[data-n="og"] .head { top: 34px; } .side .foot { bottom: 52px; }
+  .side .px { display: block; }
+  .side .cols2 { left: 72px; right: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .side .cols2 p { margin: 0 0 18px; }
+  .side .ar { direction: rtl; font-family: "Fasila Text"; }
+  .side .lab { font-family: "Fasila Mono"; font-size: 15px; color: var(--dim); margin-bottom: 14px; }
+  .side .s { font-family: "Fasila Sans"; font-size: 34px; line-height: 1.2; letter-spacing: -.01em; }
+
+  .side::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .side .sm { font-size: 21px; line-height: 1.45; }
+  .side .mono-list { font-family: "Fasila Mono"; font-size: 21px; line-height: 1.65; }
+  .side .wts { left: 72px; right: 72px; font-family: "Fasila Sans"; font-size: 64px; line-height: 98px; }
+  .side .wts div { display: grid; grid-template-columns: 170px 1fr auto; align-items: baseline; }
+  .side .wts div span:nth-child(2) { text-align: center; }
+  .side .legend { left: 72px; right: 72px; display: flex; gap: 32px; font-family: "Fasila Mono"; font-size: 17px; color: var(--ink); }
+  .side .legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 10px; }
+  .side .legend i.b { border-color: #2a48d8; border-width: 3px; } .side .legend i.f { height: 14px; border: 1px solid #16181c; background: #dde4fb; }
+  .side .legend i.v { border-top: 2px dashed #2a48d8; }
+  .side .srow { left: 72px; right: 72px; display: grid; grid-template-columns: repeat(9, 1fr); text-align: center; font-family: "Fasila Sans"; }
+  .side .srow b { display: block; font-size: 128px; line-height: 1.05; }
+  .side .srow span, .side .signs span { font-family: "Fasila Mono"; font-size: 15px; color: var(--dim); }
+  .side .field { left: 0; right: 0; top: 104px; bottom: 104px; overflow: hidden; padding-left: 18px; font-family: "Fasila Mono"; font-size: 18px; line-height: 25.8px; white-space: pre; color: var(--ink); }
+  .side .card { background: #f6f5f0; }
+  .side .card-h { display: flex; justify-content: space-between; font-family: "Fasila Mono"; font-size: 26px; color: #2340c8; }
+  .side .card-h span + span { font-size: 17px; align-self: center; }
+  .side .signs { display: grid; grid-template-columns: repeat(9, 1fr); text-align: center; font-family: "Fasila Sans"; color: #2340c8; }
+  .side .signs b { display: block; font-size: 76px; line-height: 1.15; } .side .signs span { color: #2340c8; opacity: .7; }
+  .side .facts2 { display: grid; grid-template-columns: 110px 1fr; gap: 6px 20px; margin: 0; font-family: "Fasila Mono"; font-size: 17px; color: #2340c8; }
+  .side .facts2 dt { opacity: .65; } .side .facts2 dd { margin: 0; }
+  .side .amt { left: 72px; right: 72px; font-family: "Fasila Sans"; font-weight: 800; font-size: 168px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .side .amt.ar { font-weight: 300; font-size: 140px; text-align: right; color: #2a48d8; }
+  .side .ramp { left: 72px; right: 72px; display: flex; justify-content: space-between; align-items: baseline; font-family: "Fasila Sans"; font-weight: 500; line-height: 1; border-bottom: 1.5px solid rgba(42, 72, 216, .35); padding-bottom: 18px; }
+  .side .inv2 { left: 72px; right: 72px; font-family: "Fasila Sans"; font-size: 31px; font-variant-numeric: tabular-nums; }
+  .side .inv2 div { display: grid; grid-template-columns: 1fr 1fr 330px; gap: 24px; padding-block: 22px; border-bottom: 1.5px solid rgba(42, 72, 216, .25); align-items: baseline; }
+  .side .inv2 div span:last-child { text-align: right; }
+  .side .inv2 .ar { font-size: 29px; color: #5d6573; text-align: right; }
+  .side .inv2 .t { font-weight: 800; font-size: 44px; border-bottom: 0; }
+  .side .inv2 .t .ar { font-weight: 700; color: var(--ink); font-size: 38px; }
+  .side .fams { left: 72px; right: 72px; display: flex; flex-direction: column; justify-content: space-between; }
+  .side .fams > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; border-bottom: 1.5px solid rgba(42, 72, 216, .25); padding-bottom: 14px; }
+  .side .fams .la { font-size: 172px; line-height: 1; letter-spacing: -.02em; font-weight: 500; }
+  .side .fams .ar { font-size: 128px; line-height: 1; }
+  .side .fams .cap { grid-column: 1 / -1; font-family: "Fasila Mono"; font-size: 17px; color: var(--dim); margin-top: 6px; }
+  .side .read-big { left: 72px; right: 72px; display: flex; justify-content: space-between; font-family: "Fasila Text"; font-weight: 800; font-size: 380px; line-height: 1; letter-spacing: -.03em; }
+  .side .read-big .ar { color: #2a48d8; font-weight: 300; }
+  .side .read { font-size: 31px; line-height: 1.5; } .side .read .ar { font-size: 33px; line-height: 1.72; }
+  .side .read p { margin: 0 0 30px; }
+  .side .cells { left: 72px; font-family: "Fasila Mono"; font-weight: 500; font-size: 168px; line-height: 1.22; }
+  .side .cells span { display: inline-block; width: .625em; text-align: center; box-shadow: inset -1px 0 rgba(142, 166, 255, .45), inset 0 -1px rgba(142, 166, 255, .45); }
+  .side .term { left: 72px; margin: 0; font-family: "Fasila Mono"; font-size: 24px; line-height: 1.21; color: var(--ink); }
+  .side .mw { left: 72px; font-family: "Fasila Mono"; font-size: 34px; line-height: 1.55; }
+  .side .mw span { display: inline-block; width: 3.2em; font-size: 15px; color: var(--dim); font-weight: 400; }
+  .side .braille { left: 700px; margin: 0; font-family: "Fasila Mono"; font-size: 46px; line-height: 1.18; color: var(--dim); }
+  .side .chars { left: 72px; right: 72px; display: grid; grid-template-columns: repeat(10, 1fr); border-top: 1px solid rgba(22, 24, 28, .18); border-left: 1px solid rgba(22, 24, 28, .18); }
+  .side .chars div { height: 115px; position: relative; border-right: 1px solid rgba(22, 24, 28, .18); border-bottom: 1px solid rgba(22, 24, 28, .18); display: grid; place-items: center; }
+  .side .chars b { font-family: "Fasila Sans"; font-weight: 400; font-size: 58px; line-height: 1; margin-top: -14px; }
+  .side .chars span { position: absolute; left: 7px; bottom: 5px; font-family: "Fasila Mono"; font-size: 11px; color: var(--dim); }
+  .side .colo { left: 72px; right: 72px; font-family: "Fasila Text"; font-size: 34px; line-height: 1.4; }
+  .side .colo p { margin: 0 0 30px; } .side .colo .sm { font-family: "Fasila Mono"; font-size: 19px; line-height: 1.6; opacity: .85; }
+</style>
+
+<script>
+  // Pixel lettering: rasterize text at 1/cell resolution, then draw each covered cell as a square.
+  async function pixels(c: HTMLCanvasElement) {
+    const lines = c.dataset.px!.split("|"), cell = +c.dataset.cell!, font = c.dataset.font!;
+    const w = c.offsetWidth, h = c.offsetHeight;
+    c.width = w; c.height = h;
+    const cols = Math.floor(w / cell), rows = Math.floor(h / cell);
+    const lo = new OffscreenCanvas(cols, rows), l = lo.getContext("2d")!;
+    const size = rows / lines.length; // px per line in cell units
+    l.font = font.replace(/\d+px/, `${size * 0.92}px`);
+    const widest = Math.max(...lines.map((t) => l.measureText(t).width));
+    if (widest > cols) l.font = font.replace(/\d+px/, `${(size * 0.92 * cols) / widest}px`); // fit the width too
+    l.textBaseline = "alphabetic"; l.fillStyle = "#000";
+    const rtl = c.dataset.dir === "rtl";
+    if (rtl) { l.direction = "rtl"; l.textAlign = "right"; }
+    lines.forEach((t, i) => l.fillText(t, rtl ? cols : 0, (i + 0.8) * size));
+    const px = l.getImageData(0, 0, cols, rows).data;
+    const g = c.getContext("2d")!; g.fillStyle = getComputedStyle(c).color;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const a = px[(y * cols + x) * 4 + 3] / 255;
+      if (a > 0.45) g.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+      else if (a > 0.15) g.fillRect(x * cell + cell * 0.3, y * cell + cell * 0.3, cell * 0.4, cell * 0.4);
+    }
+  }
+  const fams = ["Fasila Sans", "Fasila Text", "Fasila Mono", "Fasila Serif", "Fasila Round"];
+  await Promise.all(fams.flatMap((f) => [100, 400, 900].map((w) => document.fonts.load(`${w} 40px '${f}'`, "Aa فاصلة ⃁"))));
+  await document.fonts.ready;
+  // fonts.check() says true for a family with no faces at all, so read the loaded faces instead
+  const loaded = new Set([...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")));
+  const missing = fams.filter((f) => !loaded.has(f));
+  for (const c of document.querySelectorAll<HTMLCanvasElement>("canvas.px")) await pixels(c);
+  (window as any).__sheets = { ready: true, missing };
+</script>
+</body>
+</html>

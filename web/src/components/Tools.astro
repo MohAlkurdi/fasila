@@ -1,0 +1,81 @@
+---
+// Riyal, features, mono terminal, glyphs and tester; driven by src/scripts/tools.js.
+---
+<section class="sec" id="riyal">
+    <div class="sec-head">
+      <div><div class="eyebrow">U+20C1 · Unicode 17.0</div><h2>The Saudi Riyal sign, in every weight</h2></div>
+      <p>The Riyal sign is in every family. It follows the official design and changes weight with the text around it. Above Regular, the stroke stops thickening and the sign is drawn wider, up to 1.5 times at Black, so its gaps stay open.</p>
+    </div>
+    <div class="riyal-live" id="rBox">
+      <div class="plate">
+        <p class="sign" aria-label="Saudi Riyal sign">⃁</p>
+        <div class="controls">
+          <div class="chips" id="rFam"></div>
+          <label class="range">wght <input type="range" id="rW" min="100" max="900" value="400"><output id="rWo">400</output></label>
+          <label class="range"><input type="checkbox" id="rIt"> italic</label>
+        </div>
+      </div>
+      <div class="plate">
+        <div class="strip" id="rStrip"></div>
+        <ul class="facts">
+          <li><span>Code</span><span>U+20C1 SAUDI RIYAL SIGN, not ﷼ U+FDFC</span></li>
+          <li><span>Height</span><span>Cap height, the height of the figures. In Mono, 83% of cap height so it fits one cell</span></li>
+          <li><span>Stroke</span><span>Matches each family up to Regular, then stops thickening. Mono stops earlier so the sign fits one cell</span></li>
+          <li><span>Placement</span><span>Left of the amount, with a space</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="sec-head">
+      <div><div class="eyebrow">OpenType</div><h2>Features you can turn on in CSS</h2></div>
+      <p>Each card shows one feature and the setting that turns it on. Use them in the product with <code>font-feature-settings</code>.</p>
+    </div>
+    <div class="feats" id="feats"></div>
+  </section>
+
+  <section class="sec" id="mono">
+    <div class="sec-head">
+      <div><div class="eyebrow">Fasila Mono · wght 100–700</div><h2>Mono, for code and terminals</h2></div>
+      <p>Each character takes one cell at every weight. Box drawing joins from line to line, and the spinner and status symbols never fall back to another font. The session below is an example.</p>
+    </div>
+    <div class="controls" style="margin-bottom:14px"><label class="range">wght <input type="range" id="tW" min="100" max="700" value="400"><output id="tWo">400</output></label></div>
+    <div class="term" role="img" aria-label="Example terminal session set in Fasila Mono"><pre id="termPre"></pre></div>
+  </section>
+
+  <section class="sec" id="glyphs">
+    <div class="sec-head">
+      <div><div class="eyebrow">Characters</div><h2>Glyphs</h2></div>
+      <p>Select a character to see it large and copy it. Arrow keys move through the grid.</p>
+    </div>
+    <div class="controls" style="margin-bottom:14px">
+      <div class="chips" id="gSet"></div>
+      <div class="chips" id="gFam"></div>
+      <label class="range">wght <input type="range" id="gW" min="100" max="900" value="400"><output id="gWo">400</output></label>
+      <label class="range"><input type="checkbox" id="gIt"> italic</label>
+    </div>
+    <div class="gl-layout" id="gBox">
+      <div class="grid" id="grid" role="listbox" aria-label="Glyphs"></div>
+      <aside class="detail" aria-live="polite">
+        <div class="big" id="gBig">⃁</div>
+        <div class="cp"><span id="gCp">U+20C1</span><button class="chip" id="gCopy" type="button">Copy</button></div>
+        <div class="nm" id="gNm">Saudi Riyal sign</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="play">
+    <div class="sec-head">
+      <div><div class="eyebrow">Type tester</div><h2>Try it</h2></div>
+      <p>Type in the box. Arabic and English can share a line.</p>
+    </div>
+    <div class="controls">
+      <div class="chips" id="pPre"></div>
+      <div class="chips" id="pFam"></div>
+      <label class="range">size <input type="range" id="pS" min="14" max="140" value="48"><output id="pSo">48</output></label>
+      <label class="range">wght <input type="range" id="pW" min="100" max="900" value="400"><output id="pWo">400</output></label>
+      <label class="range"><input type="checkbox" id="pIt"> italic</label>
+    </div>
+    <div class="tester" id="tester" contenteditable="true" dir="auto" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type tester"></div>
+  </section>

@@ -1,0 +1,34 @@
+---
+// A glyph outline drawn the way a type editor shows it: filled or stroked path, handles, on-curve squares, off-curve circles.
+// Optional `texture`: lines of small mono text clipped to the glyph's shape.
+import { glyph } from "../data/glyph.js";
+interface Props {
+  k: string; x: number; y: number; size: number;
+  fill?: string; stroke?: string; sw?: number;
+  points?: boolean; pc?: string; hc?: string; pf?: string; r?: number;
+  texture?: string[]; tc?: string; ts?: number;
+}
+const { k, x, y, size, fill = "none", stroke = "none", sw = 2, points = false, pc = "#16181c", hc = pc, pf = "#ffffff", r = 5, texture, tc = "#2a48d8", ts = 13 } = Astro.props;
+const g = glyph(k, x, y, size);
+const id = `clip-${k}-${Math.round(x)}-${Math.round(y)}`;
+const top = Math.min(...g.cs.flat().map((p) => p[1])), bottom = Math.max(...g.cs.flat().map((p) => p[1]));
+const rows = texture ? Math.ceil((bottom - top) / (ts * 1.2)) + 1 : 0;
+---
+{texture && (
+  <>
+    <clipPath id={id}><path d={g.d} /></clipPath>
+    <g clip-path={`url(#${id})`} font-family="Fasila Mono" font-size={ts} fill={tc}>
+      {Array.from({ length: rows }, (_, i) => <text x={x - 4} y={top + (i + 0.8) * ts * 1.2}>{texture[i % texture.length]}</text>)}
+    </g>
+  </>
+)}
+<path d={g.d} fill={fill} stroke={stroke} stroke-width={sw} stroke-linejoin="round" />
+{points && (
+  <g>
+    <g stroke={hc} stroke-width="1.2" opacity=".75">{g.handles.map(([a, b, c, d]) => <line x1={a} y1={b} x2={c} y2={d} />)}</g>
+    <g fill={pf} stroke={pc} stroke-width="1.5">
+      {g.off.map(([a, b]) => <circle cx={a} cy={b} r={r * 0.8} />)}
+      {g.on.map(([a, b]) => <rect x={a - r} y={b - r} width={r * 2} height={r * 2} />)}
+    </g>
+  </g>
+)}

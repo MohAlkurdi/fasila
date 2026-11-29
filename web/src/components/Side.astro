@@ -1,0 +1,11 @@
+---
+// One printed side of the specimen book, 1200 × 1652 px (or `h` tall: the 1200 × 630 share card). HTML in the default slot, SVG in slot "svg".
+interface Props { n: number | string; h?: number; bg?: string; ink?: string; dim?: string; head?: string[]; foot?: string[]; grid?: string }
+const { n, h = 1652, bg = "#f6f5f0", ink = "#16181c", dim = "#2a48d8", head = [], foot = [], grid } = Astro.props;
+---
+<section data-n={n} style={`height:${h}px;--bg:${bg};--ink:${ink};--dim:${dim};${grid ? `--gridc:${grid}` : ""}`} class:list={["side", { gridded: !!grid }]}>
+  <slot />
+  <svg class="art" viewBox={`0 0 1200 ${h}`} width="1200" height={h}><slot name="svg" /></svg>
+  {head.length > 0 && <div class="run head">{head.map((t) => <span>{t}</span>)}</div>}
+  {foot.length > 0 && <div class="run foot">{foot.map((t) => <span>{t}</span>)}</div>}
+</section>

@@ -1,0 +1,16 @@
+---
+import { PAGES } from "../data/pages.js";
+---
+<section class="sec" id="specimen-book">
+  <div class="sec-head">
+    <div><div class="eyebrow">Specimen · {PAGES.length} pages</div><h2>The book</h2></div>
+    <p>Drag a page from its edge, or click it. Arrow keys work once the book has focus. Every page is set in Fasila; <a href="sheets/">see them all flat</a>.</p>
+  </div>
+  <div class="book-stage" id="flipbook" tabindex="0" role="group" aria-roledescription="book" aria-label="Fasila specimen book"></div>
+  <p class="sr" id="bDesc" aria-live="polite"></p>
+  <div class="book-nav">
+    <button class="btn ghost" id="bPrev" type="button" aria-label="Previous page">←</button>
+    <span class="count" id="bCount">cover</span>
+    <button class="btn ghost" id="bNext" type="button" aria-label="Next page">→</button>
+  </div>
+</section>
