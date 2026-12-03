@@ -51,11 +51,13 @@ function initGlyphs() {
   const SETS = {
     Arabic: [..."ابتثجحخدذرزسشصضطظعغفقكلمنهوي", ..."ءآأإؤئةى", ..."پچژگکی", ...range(0x660, 0x669), ..."،؛؟", "ﷺ", "﷼", "⃁"],
     Latin: [...range(0x41, 0x5a), ...range(0x61, 0x7a), ..."ÀÁÂÄÇÉÈÊÑÖÜßàáâäçéèêñöüœæ"],
+    Greek: [..."ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", ..."αβγδεζηθικλμνξοπρσςτυφχψω", ..."άέήίόύώΐΰϊϋ"],
+    Cyrillic: [...range(0x410, 0x44f), ..."ЁЂЃЄЅІЇЈЉЊЋЌЎЏёђѓєѕіїјљњћќўџҐґ"],
     Figures: [...range(0x30, 0x39), ..."⃁$€£¥%‰+−×÷=≠≤≥±→←↑↓#@&*§¶©®™½¼¾"],
   };
   const NAMES = { "⃁": "Saudi Riyal sign", "﷼": "Rial sign (old ligature)", "ﷺ": "Arabic ligature sallallahou alayhe wasallam" };
   const grid = $("grid"); let set = "Arabic", sel = 0;
-  const show = (ch) => { $("gBig").textContent = ch; const cp = ch.codePointAt(0); $("gCp").textContent = "U+" + cp.toString(16).toUpperCase().padStart(4, "0"); $("gNm").textContent = NAMES[ch] || (cp >= 0x600 && cp <= 0x6ff ? "Arabic" : cp < 0x250 ? "Latin" : "Symbol"); };
+  const show = (ch) => { $("gBig").textContent = ch; const cp = ch.codePointAt(0); $("gCp").textContent = "U+" + cp.toString(16).toUpperCase().padStart(4, "0"); $("gNm").textContent = NAMES[ch] || (cp >= 0x600 && cp <= 0x6ff ? "Arabic" : cp < 0x250 ? "Latin" : cp >= 0x370 && cp < 0x400 ? "Greek" : cp >= 0x400 && cp < 0x530 ? "Cyrillic" : "Symbol"); };
   const pick = (i, focus) => { const items = grid.children; if (!items.length) return; sel = clamp(i, 0, items.length - 1); [...items].forEach((b, j) => { b.setAttribute("aria-selected", String(j === sel)); b.tabIndex = j === sel ? 0 : -1; }); if (focus) items[sel].focus(); show(SETS[set][sel]); };
   const renderGrid = () => { grid.innerHTML = ""; SETS[set].forEach((ch, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = ch; b.setAttribute("role", "option"); b.addEventListener("click", () => pick(i, true)); grid.appendChild(b); }); pick(sel, false); };
   grid.addEventListener("keydown", (e) => {

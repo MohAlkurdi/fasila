@@ -19,6 +19,7 @@ Five families · one weight axis, 100–900 · upright and italic · the new Sau
 ## Why Fasila
 
 - **Two scripts, one rhythm.** Arabic is scaled to the Latin x-height and shares one line height, so mixed text sits on the same lines.
+- **Greek and Cyrillic too.** Monotonic and polytonic Greek and the Cyrillic alphabets, in every family and weight.
 - **Five voices.** Sans, Round, Text, Serif and Mono, all from one design.
 - **Variable.** One `wght` axis from Thin 100 to Black 900 (Mono to 700), with matching italics.
 - **Ready for prices.** The Saudi Riyal sign, U+20C1 `⃁`, in every family and weight.
