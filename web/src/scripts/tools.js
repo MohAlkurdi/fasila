@@ -15,7 +15,7 @@ function initFeatures() {
     { n: "Tabular figures", t: "tnum", html: '<div class="demo col"><span>1:07:42</span><span>0:11:08</span><span>12:59:01</span><span>4:44:10</span></div>' },
     { n: "Slashed zero", t: "zero", html: '<div class="demo">Ticket 0O-1001</div>' },
     { n: "Single-storey a", t: "cv11", html: '<div class="demo">Data analytics</div>' },
-    { n: "Disambiguation", t: "ss02", html: '<div class="demo">Il1 | O0 | rn m</div>' },
+    { n: "Plain I and l", t: ["cv08", "cv05"], html: '<div class="demo">Illinois · Il1 · all</div>' },
     { n: "Curved digits", t: "ss01", html: '<div class="demo">0123456789</div>' },
     { n: "Fractions", t: "frac", html: '<div class="demo">1/2 · 3/4 · 7/8</div>' },
     { n: "Case forms", t: "case", html: '<div class="demo">(+966) [FASILA] — A·Z</div>' },
@@ -24,10 +24,11 @@ function initFeatures() {
   ];
   const box = $("feats");
   FEATS.forEach((f) => {
+    const ff = [].concat(f.t).map((t) => `"${t}" 1`).join(", ");
     const card = document.createElement("div"); card.className = "feat";
-    card.innerHTML = `<div class="top"><div><div class="name">${f.n}</div><div class="tag">"${f.t}" 1${f.mono ? " · Mono" : ""}</div></div><button class="toggle" type="button" aria-pressed="false" aria-label="${f.n}">Off</button></div>${f.html}`;
+    card.innerHTML = `<div class="top"><div><div class="name">${f.n}</div><div class="tag">${ff}${f.mono ? " · Mono" : ""}</div></div><button class="toggle" type="button" aria-pressed="false" aria-label="${f.n}">Off</button></div>${f.html}`;
     const demo = card.querySelector(".demo"), btn = card.querySelector(".toggle");
-    const set = (on) => { btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "On" : "Off"; demo.style.fontFeatureSettings = on ? `"${f.t}" 1` : (f.t === "tnum" ? '"pnum" 1' : "normal"); };
+    const set = (on) => { btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "On" : "Off"; demo.style.fontFeatureSettings = on ? ff : (f.t === "tnum" ? '"pnum" 1' : "normal"); };
     btn.addEventListener("click", () => set(btn.getAttribute("aria-pressed") !== "true"));
     set(true); box.appendChild(card);
   });
